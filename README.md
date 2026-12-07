@@ -3,10 +3,12 @@
 ### Description
 This is the code repository for building our *Ask a Philosopher* chatbot for chatting with either AI-Aristotle or AI-Confucius.
 The chatbot uses Retrieval-Augmented Generation (RAG) to answer user queries. 
-For *retrieval*, we use Octen-Embedding-0.6B, a text embedding model for dense embeddings, for finding the closest philosophical texts to the queries to use as reference.
-For *generation*, we use Llama-3.2-3B-Instruct, an open-source, instruction-tuned LLM from Meta.
+For *retrieval*, we use [Octen-Embedding-0.6B](https://huggingface.co/Octen/Octen-Embedding-0.6B), a text embedding model for dense embeddings, for finding the closest philosophical texts to the queries to use as reference.
+For *generation*, we use [Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct), an open-source, instruction-tuned LLM from Meta.
 We only use the retrieved references when the cosine similarity beats a specified threshold for each philosopher.
 Both retrieval and generation steps are run through a serverless RunPod instance for GPU usage.
+
+The repository was developed with Python 3.11.9. Install required packages with `pip install -r requirements.txt`.
 
 ### RunPod set-up
 The RunPod code is set up with `Dockerfile` including the following:
