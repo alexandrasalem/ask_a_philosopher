@@ -2,12 +2,25 @@ import json
 import numpy as np
 import torch
 from sklearn.metrics.pairwise import cosine_similarity
+from transformers import AutoTokenizer, AutoModel
 
 def load_embeddings(embeddings_path):
+    '''
+    Loads pretrained embeddings from a file
+    :param embeddings_path: location of embeddings file
+    :return: numpy vector of size (num_embeddings, embedding_dim)
+    '''
     X = np.loadtxt(embeddings_path, delimiter=",")
     return X
 
-def grab_bert_rep(sentences, tokenizer, model):
+def grab_rep(sentences, tokenizer, model):
+    '''
+    This function grabs a single embedding for a set of sentences and a provided tokenizer and model.
+    :param sentences: list of sentences
+    :param tokenizer: tokenizer model used
+    :param model: transformer model used
+    :return: embedding for the provided sentences
+    '''
     rep_sentence = None
     count = 0
     for sentence in sentences:
@@ -25,15 +38,30 @@ def grab_bert_rep(sentences, tokenizer, model):
     return rep_sentence
 
 def calc_cos_sim(query_vector, X):
+    '''
+    Calculates the cosine similarity between the query vector and reference embeddings
+    :param query_vector:
+    :param X: embedding matrix
+    :return: vector of similarity values
+    '''
     res = cosine_similarity(X, query_vector).squeeze()
     return res
 
 def ir_single_query_top_doc(question, embeddings_model, embeddings_tokenizer, corpus_embeddings, corpus_json):
+    '''
+    Finds the most relevant document for a given query
+    :param question: text string of the question
+    :param embeddings_model: huggingface embedding model
+    :param embeddings_tokenizer: huggingface embedding tokenizer
+    :param corpus_embeddings: precomputed corpus embeddings
+    :param corpus_json: corpus json file
+    :return: text of closest document, label for closest document, and similarity score
+    '''
     question = question.lower()
     with open(corpus_json, 'r') as file:
         data = json.load(file)
 
-    last_hidden_state = grab_bert_rep([question], embeddings_tokenizer, embeddings_model)
+    last_hidden_state = grab_rep([question], embeddings_tokenizer, embeddings_model)
     res = calc_cos_sim(last_hidden_state.detach().float().numpy().reshape(1, -1), corpus_embeddings)
 
     res_data = data[np.argmax(res)]
@@ -54,3 +82,4 @@ def ir_single_query_top_doc(question, embeddings_model, embeddings_tokenizer, co
     chapter_info = chapter_info + "\n\n"
 
     return res_data["chapter_text"], chapter_info, sim
+
