@@ -11,7 +11,7 @@ Both retrieval and generation steps are run through a serverless RunPod instance
 The repository was developed with Python 3.11.9. Install required packages with `pip install -r requirements.txt`.
 
 ### RunPod set-up
-The RunPod code is set up with `Dockerfile` including the following:
+The RunPod code is set up with the included `Dockerfile` which includes the following:
 * `llm.py`:  LLM generation of responses
 * `ir_light.py`: IR setup with octen
 * `rp_handler_ask_a_phil.py`:  runpod handler file
@@ -25,7 +25,7 @@ The RunPod code is set up with `Dockerfile` including the following:
 Other files:
 * `pull_data.py`: script for pulling down the chapters
 * `making_json.py`: script for creating the json file
-* `create_bert_files.py`: script for pre-computing the embeddings
+* `create_embedding_files.py`: script for pre-computing the embeddings
 
 ### Deployed Streamlit app
 The repository for the deployed application is here: https://github.com/alexandrasalem/ask_a_philosopher_streamlit. 
