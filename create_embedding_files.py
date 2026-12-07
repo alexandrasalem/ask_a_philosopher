@@ -5,6 +5,13 @@ import torch
 from transformers import AutoTokenizer, AutoModel
 
 def grab_embedding(sentences, tokenizer, model):
+    '''
+    This function grabs a single embedding for a set of sentences and a provided tokenizer and model.
+    :param sentences: list of sentences
+    :param tokenizer: tokenizer model used
+    :param model: transformer model used
+    :return: embedding for the provided sentences
+    '''
     rep_sentence = None
     count = 0
     for sentence in sentences:
@@ -21,15 +28,22 @@ def grab_embedding(sentences, tokenizer, model):
             count+=1
     return rep_sentence
 
-def create_corpus_reps(bert_model, corpus_json, output_filename):
+def create_corpus_reps(model, corpus_json, output_filename):
+    '''
+    This function creates a corpus representation for each sentence using a provided model name for huggingface.
+    :param model: huggingface model name
+    :param corpus_json: location of the json file
+    :param output_filename: name of the output file
+    :return: no return, writes the corpus representation to file
+    '''
     with open(corpus_json, 'r') as file:
         data = json.load(file)
 
     corpus = [item['chapter_text'] for item in data]
     ids = [item['id'] for item in data]
 
-    tokenizer = AutoTokenizer.from_pretrained(bert_model)
-    model = AutoModel.from_pretrained(bert_model)
+    tokenizer = AutoTokenizer.from_pretrained(model)
+    model = AutoModel.from_pretrained(model)
 
     chapter_lengths = []
     with open(output_filename, 'w') as csvfile:
