@@ -2,6 +2,15 @@ import json
 import re
 
 def split_to_dict_list(text, text_name, chapter_re, book_re=None, end_re=None):
+    '''
+    Function to split a text into a list of dictionaries
+    :param text: whole text string
+    :param text_name: name of file
+    :param chapter_re: regular expression to match chapters
+    :param book_re: regular expression to match books
+    :param end_re: regular expression to match end of text, cut off early
+    :return: list of dictionaries, one per chapter/book
+    '''
     first_dict_list = []
     first_dict_template = {
         "text_name": text_name,
@@ -56,6 +65,8 @@ def split_to_dict_list(text, text_name, chapter_re, book_re=None, end_re=None):
     first_dict_list.append(first_dict_template)
     return first_dict_list
 
+# below, running this code on all texts
+
 all_text_dict_list = []
 
 with open("data_aristotle/1974.txt", "r") as f:
@@ -109,13 +120,24 @@ test = split_to_dict_list(first_text,"History of Animals", chapter_re=chapter_re
 all_text_dict_list.extend(test)
 
 
-with open("data_aristotle/67858.txt", "r") as f:
+# adding rhetoric
+with open("rhetoric.mb.txt", "r") as f:
     first_text = f.readlines()
 
-book_re = "(^\s+THE MASTER\-PIECE\.\n)|(^\s+THE MIDWIFE\.\n)"
-chapter_re = "(^\s+CHAPTER [IXV]+.\n)|(^\s+BOOK I.—CHAPTER I.)"
-end_re = "^\s+THE END.\n"
-test = split_to_dict_list(first_text[180:],"Aristotle's Works", book_re=book_re, chapter_re=chapter_re, end_re=end_re)
+book_re = "^BOOK [IXV]+\n"
+chapter_re = "^Part \d+[\s\n]"
+end_re = "^THE END\n"
+test = split_to_dict_list(first_text,"Rhetoric", chapter_re, book_re, end_re)
+all_text_dict_list.extend(test)
+
+# adding metaphysics
+with open("metaphysics.mb.txt", "r") as f:
+    first_text = f.readlines()
+
+book_re = "^BOOK [IXV]+\n"
+chapter_re = "^Part \d+[\s\n]"
+end_re = "^THE END\n"
+test = split_to_dict_list(first_text,"Metaphysics", chapter_re, book_re, end_re)
 all_text_dict_list.extend(test)
 
 # add id
