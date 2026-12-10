@@ -23,7 +23,6 @@ The RunPod code is set up with the included `Dockerfile` which includes the foll
 
 ### Other files
 Other files:
-* `pull_data.py`: script for pulling down the chapters
 * `making_json.py`: script for creating the json file
 * `create_embedding_files.py`: script for pre-computing the embeddings
 
