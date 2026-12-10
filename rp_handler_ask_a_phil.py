@@ -1,10 +1,11 @@
 from llm import single_query_response
-from ir_light import ir_single_query_top_doc, load_embeddings, grab_bert_rep
+from ir_light import ir_single_query_top_doc, load_embeddings
 import runpod
 from transformers import AutoTokenizer, AutoModelForCausalLM, AutoModel
 import torch
 import numpy as np
 
+# below, setting up models
 LLM_MODEL_ID = "meta-llama/Llama-3.2-3B-Instruct"
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 tokenizer = AutoTokenizer.from_pretrained(LLM_MODEL_ID)
@@ -33,13 +34,25 @@ print("Embeddings loaded and ready.")
 #prompt = "You are the ancient philosopher, Aristotle. Respond to this question as Aristotle would. Keep your response very short."
 
 def process_input_llm(question, prompt):
+    '''
+    Sending question to LLM without retrieval
+    :param question: string of the question
+    :param prompt: string of the prompt
+    :return: LLM response
+    '''
     prompt = prompt + " Keep your response very short."
     llm_res = single_query_response(question, model = model, tokenizer = tokenizer, prompt = prompt)
     res = llm_res#['content']
     return res
 
 def process_input_rag(question, prompt, corpus):
-    # question, embeddings_model, embeddings_tokenizer, corpus_embeddings, corpus_json
+    '''
+    Sending question to RAG setup
+    :param question: string of the question
+    :param prompt: string of the prompt
+    :param corpus: corpus of reference docs
+    :return: LLM response
+    '''
     doc, info, sim = ir_single_query_top_doc(question,
                                              model_embeddings,
                                              tokenizer_embeddings,
@@ -53,6 +66,15 @@ def process_input_rag(question, prompt, corpus):
     return res, sim
 
 def process_input_combo(question, prompt, corpus_embeddings, corpus_json, philosopher):
+    '''
+    Sending question to combined simple LLM/RAG setup based on a threshold
+    :param question: string of the question
+    :param prompt: string of the prompt
+    :param corpus_embeddings: corpus embeddings
+    :param corpus_json: corpus json file
+    :param philosopher: while philosopher (Aristotle or Confucius)
+    :return: LLM response, similarity score
+    '''
     doc, info, sim = ir_single_query_top_doc(question,
                                              model_embeddings,
                                              tokenizer_embeddings,
